@@ -65,6 +65,7 @@
       {
         "tab": "Changelog",
         "root": "changelog/overview",
+        "changelog/v1.1.27",
         "icon": "rss",
         "groups": [
           {

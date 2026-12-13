@@ -7,6 +7,10 @@ description: "Find local repositories and inspect their README, remotes, and act
 
 From Welcome or Choose a Repository in a new tab, switch between **Recent** and **Your Repos**. In Your Repos, choose **Add Folder** to scan selected folders for Git repositories. Multiple roots are supported; Home and filesystem root are rejected. Overlapping roots do not duplicate repositories.
 
+Scanning looks up to four folder levels below each added folder, including repositories nested inside other repositories. It skips `node_modules` and submodules. Your Repos rescans a folder automatically when repositories inside it are added, renamed, moved, or deleted.
+
+In the Recent folder tree, Control-click a folder and choose **Remove from Recents** to remove every recent repository inside it, including ones that no longer exist.
+
 Use the plain-list or folder-tree presentation, search, sorting, provider filters, and bookmark filter to narrow the list. These preferences and the catalog are stored locally. Existing bookmark sync keeps its current behavior; scanning does not create cloud bookmarks.
 
 ## Inspect before opening
