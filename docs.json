@@ -36,6 +36,7 @@
               "features/undo-any-action",
               "features/drag-and-drop",
               "features/ai-features",
+              "features/pro-lifetime",
               "features/self-hosted-git-providers",
               "features/ssh-keys",
               "features/git-flow",
@@ -65,13 +66,14 @@
       {
         "tab": "Changelog",
         "root": "changelog/overview",
-        "changelog/v1.1.27",
         "icon": "rss",
         "groups": [
           {
             "group": "Releases",
             "pages": [
               "changelog/overview",
+              "changelog/v1.1.30",
+              "changelog/v1.1.27",
               "changelog/v1.1.26",
               "changelog/v1.1.25",
               "changelog/v1.1.24",

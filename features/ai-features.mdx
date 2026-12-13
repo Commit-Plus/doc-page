@@ -1,9 +1,9 @@
 ---
 title: "AI assistance"
-description: "Generate commit messages, review changes, explain commits, and resolve conflicts with Apple Intelligence on-device, your own cloud-provider API key, or a ChatGPT or GitHub Copilot plan."
+description: "Generate commit messages, review changes, explain commits, and resolve conflicts with Apple Intelligence on-device, your own cloud-provider API key, a ChatGPT or GitHub Copilot plan, or the Claude Code and Codex CLIs on your Mac."
 ---
 
-Commit+ uses focused Git context to generate commit messages, review working-tree changes, explain commits, and resolve text conflicts. Choose an on-device model with Apple Intelligence, bring your own API key for a supported cloud provider, or sign in with a ChatGPT or GitHub Copilot plan.
+Commit+ uses focused Git context to generate commit messages, review working-tree changes, explain commits, and resolve text conflicts. Choose an on-device model with Apple Intelligence, bring your own API key for a supported cloud provider, sign in with a ChatGPT or GitHub Copilot plan, or use the Claude Code or Codex command-line tool already signed in on your Mac.
 
 <CardGroup cols={2}>
   <Card title="Apple Intelligence" icon="apple" badge="On-device">
@@ -44,6 +44,14 @@ Commit+ uses focused Git context to generate commit messages, review working-tre
 
   <Card title="GitHub Copilot" icon="github" badge="Account">
     Sign in with GitHub to use your Copilot plan, including Copilot Free.
+  </Card>
+
+  <Card title="Claude CLI" icon="terminal" badge="Local CLI">
+    Use the Claude Code CLI installed and signed in on this Mac, with its own plan and limits.
+  </Card>
+
+  <Card title="Codex CLI" icon="terminal" badge="Local CLI">
+    Use the Codex CLI installed and signed in on this Mac, with its own plan and limits.
   </Card>
 </CardGroup>
 
@@ -94,9 +102,15 @@ ChatGPT, ChatGPT (Codex), and GitHub Copilot connect to an account you already h
 
 Sign-ins are stored in this Mac's Keychain. Use **Disconnect…** to sign out. Requests count against the usage and limits of your ChatGPT or Copilot plan.
 
+### Use the Claude or Codex CLI
+
+If the Claude Code or Codex command-line tool is installed and signed in on this Mac, **Claude CLI** and **Codex CLI** appear in the provider menu without an API key. Commit+ runs the tool you choose with the same bounded Git context it sends to other providers, and requests count against that tool's plan and limits.
+
+To choose a model, select the CLI provider in **Settings → AI** and pick one from the **Model** menu. The list comes from the installed CLI; **CLI default** uses the tool's own default. With Claude CLI, Repository AI shows reviews, comparisons, and answers to your questions while they are written.
+
 ### Thinking
 
-The **Thinking** toggle in **Settings → AI Providers** lets models that support reasoning think before answering. It applies to every cloud provider you configure; Apple Intelligence and Commit+ AI are not affected. Thinking is off by default. When it is off, Commit+ disables thinking where the model allows it, or uses the lowest reasoning level on models that always think. Responses with thinking on take longer and use more tokens.
+The **Thinking** toggle in **Settings → AI Providers** lets models that support reasoning think before answering. It applies to every cloud provider you configure; Apple Intelligence is not affected. Thinking is off by default. When it is off, Commit+ disables thinking where the model allows it, or uses the lowest reasoning level on models that always think. Responses with thinking on take longer and use more tokens.
 
 ![AI Providers settings with the default provider, model, and Keychain configuration](/showcase/ai-assistance/config-ai.png)
 
@@ -114,4 +128,4 @@ With Apple Intelligence selected, commit context is processed on the Mac and is 
 
 ## Access
 
-AI commit-message generation, Repository AI, AI conflict resolution, BYOK configuration, and ChatGPT sign-in are Commit+ Pro features. Sign in so the app can check your plan before using them. Provider selection, model preferences, and API keys remain local to the Mac.
+AI commit-message generation, Repository AI, AI conflict resolution, and provider configuration are available on every plan, without signing in. Commit+ does not run its own AI service; requests go to Apple Intelligence on the Mac or to the provider or CLI you choose. Provider selection, model preferences, and API keys remain local to the Mac.
