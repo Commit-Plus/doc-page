@@ -25,6 +25,16 @@ Select the remote and exactly one branch, then enable **Force Push**. Click **OK
 
 Use this when publishing rewritten history, such as after [interactive rebase](/docs/branch-merge-rebase). Review shared history with collaborators before replacing a remote branch.
 
+## Self-signed HTTPS certificates
+
+If your Git server uses a self-signed or internal certificate, fetch and push can fail with a certificate error. Open **Repository Settings → Advanced → HTTPS Certificate Verification**, choose the remote, and check the fetch and push servers. Commit+ shows whether Git verifies each server's certificate and which Git settings decide it.
+
+Choose **Disable Verification** to turn verification off for that server in this repository only, after a warning, and **Restore verification** to turn it back on. The setting is written to the repository's local Git config (`http.<server>.sslVerify`). SSH and other non-HTTPS remotes are not affected.
+
+<Warning>
+Without certificate verification, someone on the network could read or change your Git traffic. Only disable it for a server and network you trust.
+</Warning>
+
 ## Background activity
 
 After confirming a push or fetch, you can keep browsing the repository while it runs. Click the repository name in the window header to open **Background Activity**. Actions run one at a time per window; queued actions show **Waiting…**, and active actions show **Running…**.
