@@ -30,9 +30,11 @@ Checkpoints close that gap. While a repository is open, Commit+ quietly saves sn
 
 | Type | When | Kept |
 |------|------|------|
-| **Automatic** | When files change outside Commit+, for example from an agent, an editor, or a terminal | 7 days, at most 100 per worktree |
+| **Automatic** | When files change outside Commit+, for example from an agent, an editor, or a terminal | 6 hours on Free, 3 days on Pro |
 | **Manual** | When you choose **Repository → Create Checkpoint…** (`Cmd+Shift+K`) | Until you delete them |
 | **Before Restore** | Right before every restore, so the restore itself can be undone | Like automatic checkpoints |
+
+Agents change files constantly, so automatic history is kept short on purpose: up to 200 automatic checkpoints per worktree on Free and 1,000 on Pro, within the time limit above. Name a checkpoint when you want to keep a point for longer.
 
 Automatic checkpoints wait until files have been quiet for about 5 seconds, so a burst of edits becomes one checkpoint instead of many. During a long burst, Commit+ still captures at least once a minute, and it captures at most once every 30 seconds. If nothing changed since the last checkpoint, no new one is created. Commit+ also captures a baseline when you open the repository.
 
