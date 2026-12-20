@@ -1,0 +1,105 @@
+---
+title: "Checkpoints"
+description: "Automatic snapshots of your working tree, so you can rewind anything an AI agent or a tool changed, even work you never committed."
+---
+
+<video
+  controls
+  src="/showcase/checkpoints/agent-checkpoint.mp4"
+  autoPlay
+  muted
+  loop
+  playsInline
+  preload="auto"
+  disablePictureInPicture
+  aria-label="Restoring files from a checkpoint after an agent edit"
+  style={{
+    width: "100%",
+    aspectRatio: "1920 / 1200",
+    borderRadius: "8px",
+    display: "block",
+    backgroundColor: "#f3f4f6",
+  }}
+></video>
+
+Coding agents such as Claude Code, Codex, or Cursor can rewrite dozens of files in a few minutes. If that work goes wrong before you commit, Git has nothing to roll back to, and Commit+'s [Undo](/features/undo-any-action) only covers actions you ran in Commit+.
+
+Checkpoints close that gap. While a repository is open, Commit+ quietly saves snapshots of your working tree as files change. When something breaks, open the timeline, see exactly what changed, and restore the files you need.
+
+## How checkpoints are captured
+
+| Type | When | Kept |
+|------|------|------|
+| **Automatic** | When files change outside Commit+, for example from an agent, an editor, or a terminal | 7 days, at most 100 per worktree |
+| **Manual** | When you choose **Repository → Create Checkpoint…** (`Cmd+Shift+K`) | Until you delete them |
+| **Before Restore** | Right before every restore, so the restore itself can be undone | Like automatic checkpoints |
+
+Automatic checkpoints wait until files have been quiet for about 5 seconds, so a burst of edits becomes one checkpoint instead of many. During a long burst, Commit+ still captures at least once a minute, and it captures at most once every 30 seconds. If nothing changed since the last checkpoint, no new one is created. Commit+ also captures a baseline when you open the repository.
+
+<Tip>
+Create a named checkpoint, such as "Before agent run", before you hand a large task to an agent. It gives you a clear point to return to in the timeline.
+</Tip>
+
+<img
+  src="/showcase/checkpoints/create-checkpoint.png"
+  alt="Repository menu with Create Checkpoint selected, and the Create Checkpoint sheet with an optional label field"
+  style={{
+    width: "100%",
+    borderRadius: "8px",
+    display: "block",
+  }}
+/>
+
+## What a checkpoint contains
+
+- Modified and deleted tracked files.
+- New untracked files.
+- Your staged changes (the index), so a full restore brings back what you had staged.
+
+Files matched by `.gitignore` are not captured, and neither are untracked files larger than 50 MB. When a file is skipped for its size, the checkpoint shows a warning in the timeline.
+
+## Browse and compare
+
+Open **Repository → Show Checkpoints** to see the timeline for the current repository. Each entry shows its type, time, branch, and how many files changed.
+
+Select a checkpoint and choose:
+
+- **vs Working Tree** to see what has changed between the checkpoint and your current files. This is what a restore would undo.
+- **vs Previous** to see what changed between that checkpoint and the one before it. This is a quick way to find the moment an agent broke something.
+
+## Restore
+
+- **Restore All…** returns the whole working tree to the checkpoint. The confirmation lists every file that will change, including new files that will be deleted.
+- **Restore Selected…** restores only the files you check in the file list. Everything else stays as it is.
+
+Before any restore, Commit+ captures a **Before Restore** checkpoint. After the restore, click **Undo** in the banner of the Checkpoints window, or press `Cmd+Z` in the repository window.
+
+Restoring never moves `HEAD`, never switches branches, and never creates commits. If `HEAD` has moved since the checkpoint was taken, for example because you committed or switched branches, Commit+ warns you first and restores only the working-tree files, leaving your staged changes and `HEAD` as they are.
+
+### When a restore is refused
+
+To protect your work, Commit+ does not restore or undo in these cases:
+
+- A merge, rebase, cherry-pick, revert, or bisect is in progress. Finish or abort it first.
+- You try to undo a restore after the files changed again. Undoing would overwrite those newer edits, so restore from the timeline instead.
+
+## Where checkpoints are stored
+
+Checkpoints are ordinary Git objects stored under `refs/worktree/commit-plus/checkpoints/` in your repository:
+
+- They stay on your Mac and are never synced.
+- They do not appear in History, branches, tags, or stashes.
+- Normal branch pushes never send them.
+- Each worktree has its own timeline, and a worktree's checkpoints are removed together with it.
+- Capturing never takes Git's index lock, so agents and terminals can keep running Git commands at the same time.
+
+<Warning>
+`git push --mirror` on the main worktree includes `refs/worktree/` refs. If you mirror-push outside Commit+, turn automatic checkpoints off for that repository.
+</Warning>
+
+## Settings
+
+- **Settings → Advanced → Automatic working-tree checkpoints** turns automatic capture on or off for every repository.
+- **Repository Settings → Advanced → Automatic checkpoints** overrides that for one repository: **On**, **Off**, or follow the global setting. This is stored in the repository's local Git config (`commitplus.checkpoints.automatic`).
+
+Manual checkpoints remain available when automatic checkpoints are off. To delete a checkpoint, select it in the timeline and click the trash button.

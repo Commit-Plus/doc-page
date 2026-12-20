@@ -34,6 +34,7 @@
               "features/selective-apply-revert",
               "features/git-lfs",
               "features/undo-any-action",
+              "features/checkpoints",
               "features/drag-and-drop",
               "features/ai-features",
               "features/pro-lifetime",
