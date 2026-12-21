@@ -35,6 +35,7 @@
               "features/git-lfs",
               "features/undo-any-action",
               "features/checkpoints",
+              "features/agents-mcp",
               "features/drag-and-drop",
               "features/ai-features",
               "features/pro-lifetime",

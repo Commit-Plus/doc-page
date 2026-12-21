@@ -1,0 +1,146 @@
+---
+title: "Agents (MCP)"
+description: "Connect Claude Code, Codex, Cursor, Visual Studio Code, and other MCP clients to Commit+ for safe commits, checkpoints, attribution, and undo."
+---
+
+Commit+ includes a built-in Model Context Protocol (MCP) server that lets coding agents inspect status, diffs, and history, create [checkpoints](/features/checkpoints), and run safe commits, restores, and undos through Commit+ instead of raw shell commands.
+
+The MCP server is available on both Free and Pro plans, and works directly from the copy inside `Commit+.app`—you do not need to install the `commit` command-line tool.
+
+## Connect from Settings (recommended)
+
+1. Open **Settings → MCP** in Commit+.
+2. Click **Connect a Client…** to open the client list.
+3. Click **Install** next to any client detected on your Mac:
+   - **Claude Code** — adds `commit-plus` to your user scope through the `claude` command
+   - **Codex** — adds `commit-plus` through the `codex` command
+   - **Cursor** — merges `commit-plus` into `~/.cursor/mcp.json`
+   - **Visual Studio Code** — registers `commit-plus` through `code --add-mcp` with `${workspaceFolder}`
+   - **GitHub Copilot CLI** — adds `commit-plus` through the `copilot` command
+   - **Gemini CLI** — merges `commit-plus` into `~/.gemini/settings.json`
+   - **Antigravity** (the app and `agy`) — merges `commit-plus` into `~/.gemini/config/mcp_config.json`
+   - **OpenCode** (1 and 2) — adds `commit-plus` through the `opencode` command
+
+When Commit+ edits a JSON settings file, it keeps all other servers and settings intact, creates a one-time `.commitplus-backup` next to the file, and leaves invalid JSON untouched. If you move `Commit+.app` later, the sheet detects the outdated path and offers **Update**. You can also **Remove** Commit+ from any client in the same sheet (for Visual Studio Code, Commit+ explains how to remove the entry in VS Code's MCP user configuration).
+
+<Note>
+If Commit+ is running from a temporary App Translocation path (for example straight out of a downloaded archive), move **Commit+.app** to **Applications** first so connected clients point to a permanent location.
+</Note>
+
+The server talks to each client directly over stdio on your Mac. It does not open a network port, so there is no address or port to enter.
+
+## Manual setup
+
+Select any client in **Settings → MCP → Connect a Client…** to see its settings file and copy the exact configuration, with the path to your copy of `Commit+.app/Contents/Helpers/commit`.
+
+If you have also installed the `commit` [command-line tool](/features/cli), you can register it manually with:
+
+### Claude Code
+
+```bash
+claude mcp add --scope user commit-plus -- /Applications/Commit+.app/Contents/Helpers/commit mcp
+```
+
+### Codex
+
+```bash
+codex mcp add commit-plus -- /Applications/Commit+.app/Contents/Helpers/commit mcp
+```
+
+Or add directly to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.commit-plus]
+command = "/Applications/Commit+.app/Contents/Helpers/commit"
+args = ["mcp"]
+```
+
+### JSON-configured clients (Cursor, Gemini CLI, Antigravity)
+
+Add the `commit-plus` entry under `mcpServers` in `~/.cursor/mcp.json`, `~/.gemini/settings.json`, or `~/.gemini/config/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "commit-plus": {
+      "command": "/Applications/Commit+.app/Contents/Helpers/commit",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+### OpenCode
+
+```bash
+opencode mcp add --global commit-plus -- /Applications/Commit+.app/Contents/Helpers/commit mcp
+```
+
+### Visual Studio Code
+
+Add under `servers` in `~/Library/Application Support/Code/User/mcp.json`:
+
+```json
+{
+  "servers": {
+    "commit-plus": {
+      "type": "stdio",
+      "command": "/Applications/Commit+.app/Contents/Helpers/commit",
+      "args": ["mcp"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
+```
+
+## Repository scoping
+
+Each MCP session binds lazily to one Git repository worktree in this order:
+
+1. An explicit folder passed to `commit mcp <folder>`.
+2. The first workspace root reported by the client through MCP `roots/list` that is inside a Git repository.
+3. The server's working directory.
+
+If none of these is inside a Git repository, the server still completes the handshake and stays connected so non-Git projects do not show a broken server. Tool calls return a clear message asking you to open a Git repository, and no session checkpoint is captured. Every tool acts only on the bound worktree, and paths that resolve outside it are rejected before Git runs.
+
+## Available tools
+
+### Runs directly in the helper (works with Commit+ closed)
+
+These tools never launch Commit+, never take Git's index lock, and never invoke external diff or text-conversion drivers:
+
+| Tool | Purpose | Output limit |
+|------|---------|--------------|
+| `status` | Current branch, `HEAD` state, and staged, unstaged, untracked, and conflicted files | 500 entries |
+| `diff` | Unified diff for unstaged or staged changes, optionally limited to one path | 200 KB (reports truncation) |
+| `log` | Recent commits from `HEAD` | 50 by default, up to 200 |
+| `create_checkpoint` | Capture an **Agent** working-tree checkpoint using the same Git-object store as Commit+ | — |
+| `list_checkpoints` | List checkpoints for this worktree newest first | 100 |
+
+### Runs in Commit+ (mutating tools)
+
+Mutating tools are sent over a local user-only Unix domain socket to the Commit+ app. If Commit+ is not running, the helper launches it in the background and opens the repository without stealing focus:
+
+| Tool | Purpose | Safety checks |
+|------|---------|---------------|
+| `commit` | Create a commit from staged changes, or all changes when `all: true` is passed | Refuses on a protected remote branch (unless warnings are disabled for the repo), detached or unborn `HEAD`, in-progress merge/rebase/cherry-pick/revert/bisect, merge conflicts, empty changes, or missing Git author |
+| `restore_checkpoint` | Restore all files or selected paths from a checkpoint | Captures a **Before Restore** safety checkpoint, registers an undo entry, refreshes the window, and shows a banner naming the agent with an **Undo** button |
+| `undo_last` | Undo the newest undoable action in the repository window | Only undoes actions made by the same agent session; refuses to undo user actions or another agent session's actions |
+
+All tool results and error messages redact credentials and credential-bearing remote URLs.
+
+## Sessions, checkpoints, and attribution
+
+When an MCP client connects, Commit+ creates a session label from the client's MCP identity, such as **Claude Code session 14:05** or **Codex session 14:05**.
+
+- **Session start checkpoint:** When both the MCP server and automatic checkpoints are enabled for the repository, Commit+ captures an **Agent** checkpoint labeled `Before <session label>` right after the client connects—even if the working tree matches the previous checkpoint—so you can always return to the state before the agent ran.
+- **Checkpoints timeline:** Agent checkpoints carry the **Agent** trigger and show their session label in the [Checkpoints](/features/checkpoints) timeline. They are pruned automatically according to your retention policy, just like automatic checkpoints.
+- **Action Audit:** Every Git mutation triggered by an MCP client appears in the repository's Audit tab with an **Agent** pill naming the agent session.
+- **Undo stack:** Every client mutation is registered in the repository window's [Undo](/features/undo-any-action) stack prefixed with the agent's name, such as **Undo Claude Code: Commit**.
+
+## Controlling access in Settings → MCP
+
+Both switches are enabled by default, stored only on this Mac (never synced), and apply immediately even to already-connected sessions:
+
+- **MCP server:** Turns all Commit+ MCP tools on or off. When off, every tool call fails with a message pointing to **Settings → MCP**, and no session checkpoints are captured.
+- **Allow clients to change repositories:** Controls mutating tools (`commit`, `restore_checkpoint`, `undo_last`). When off, mutating tools fail without changing the repository while read-only and checkpoint-creation tools continue working.

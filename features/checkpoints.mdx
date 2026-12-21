@@ -32,6 +32,7 @@ Checkpoints close that gap. While a repository is open, Commit+ quietly saves sn
 |------|------|------|
 | **Automatic** | When files change outside Commit+, for example from an agent, an editor, or a terminal | 6 hours on Free, 3 days on Pro |
 | **Manual** | When you click **Checkpoint** in the repository header or choose **Repository → Create Checkpoint…** (`Cmd+Shift+K`) | Until you delete them |
+| **Agent** | When an MCP coding agent starts a session (while automatic checkpoints are on) or calls `create_checkpoint` (see [Agents (MCP)](/features/agents-mcp)) | Like automatic checkpoints |
 | **After Git Command** | When a Git command run outside Commit+, such as `git reset --hard`, `git checkout`, `git rebase`, `git merge`, or `git pull`, replaces files in the working tree | Like automatic checkpoints |
 | **Before Restore** | Right before every restore, so the restore itself can be undone | Like automatic checkpoints |
 
@@ -119,3 +120,5 @@ Checkpoints are ordinary Git objects stored under `refs/worktree/commit-plus/che
 - **Repository Settings → Advanced → Automatic checkpoints** overrides that for one repository: **On**, **Off**, or follow the global setting. This is stored in the repository's local Git config (`commitplus.checkpoints.automatic`).
 
 Manual checkpoints remain available when automatic checkpoints are off. To delete a checkpoint, select it in the timeline and click the trash button.
+
+To let Claude Code or Codex create checkpoints, commit safely, and undo their own changes through Commit+, see [Agents (MCP)](/features/agents-mcp).
