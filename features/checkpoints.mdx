@@ -31,12 +31,15 @@ Checkpoints close that gap. While a repository is open, Commit+ quietly saves sn
 | Type | When | Kept |
 |------|------|------|
 | **Automatic** | When files change outside Commit+, for example from an agent, an editor, or a terminal | 6 hours on Free, 3 days on Pro |
-| **Manual** | When you choose **Repository → Create Checkpoint…** (`Cmd+Shift+K`) | Until you delete them |
+| **Manual** | When you click **Checkpoint** in the repository header or choose **Repository → Create Checkpoint…** (`Cmd+Shift+K`) | Until you delete them |
+| **After Git Command** | When a Git command run outside Commit+, such as `git reset --hard`, `git checkout`, `git rebase`, `git merge`, or `git pull`, replaces files in the working tree | Like automatic checkpoints |
 | **Before Restore** | Right before every restore, so the restore itself can be undone | Like automatic checkpoints |
 
 Agents change files constantly, so automatic history is kept short on purpose: up to 200 automatic checkpoints per worktree on Free and 1,000 on Pro, within the time limit above. Name a checkpoint when you want to keep a point for longer.
 
 Automatic checkpoints wait until files have been quiet for about 5 seconds, so a burst of edits becomes one checkpoint instead of many. During a long burst, Commit+ still captures at least once a minute, and it captures at most once every 30 seconds. If nothing changed since the last checkpoint, no new one is created. Commit+ also captures a baseline when you open the repository.
+
+The **Checkpoint** button in the repository header is shown by default. To hide it, use **View → Show Header Buttons → Checkpoint** or **Settings → Appearance → Header Shortcuts**.
 
 <Tip>
 Create a named checkpoint, such as "Before agent run", before you hand a large task to an agent. It gives you a clear point to return to in the timeline.
@@ -64,10 +67,21 @@ Files matched by `.gitignore` are not captured, and neither are untracked files 
 
 Open **Repository → Show Checkpoints** to see the timeline for the current repository. Each entry shows its type, time, branch, and how many files changed.
 
-Select a checkpoint and choose:
+Select a checkpoint, then pick what to compare it with in the **Compare with** menu:
 
-- **vs Working Tree** to see what has changed between the checkpoint and your current files. This is what a restore would undo.
-- **vs Previous** to see what changed between that checkpoint and the one before it. This is a quick way to find the moment an agent broke something.
+- **Working Tree** shows what has changed between the checkpoint and your current files. This is what a restore would undo.
+- **Previous Checkpoint** shows what changed between that checkpoint and the one before it. This is a quick way to find the moment an agent broke something.
+- **Any other checkpoint** in the list shows what changed between the two, from the older one to the newer one.
+
+## Git commands run outside Commit+
+
+Commit+ watches `HEAD` and its reflog. When a Git command run in a terminal or by an agent replaces files in the working tree, for example `git reset --hard` or `git checkout`, Commit+ captures an **After Git Command** checkpoint right away, labeled with the command, such as "After reset: moving to HEAD~1".
+
+The checkpoint before it still holds your files from before the command. Select the **After Git Command** checkpoint and click **What Changed** to see what the command replaced, or **Open Previous Checkpoint** to restore files from before it.
+
+<Note>
+Git commands that change files that were never captured, for example edits made and destroyed within the same few seconds, cannot be recovered. Create a manual checkpoint before you run a risky command or start an agent.
+</Note>
 
 ## Restore
 
