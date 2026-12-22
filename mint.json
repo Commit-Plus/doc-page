@@ -37,6 +37,7 @@
       "pages": [
         "features/undo-any-action",
         "features/checkpoints",
+        "features/worktree-dashboard",
         "features/agents-mcp",
         "features/drag-and-drop",
         "features/ai-features",

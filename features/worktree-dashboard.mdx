@@ -1,0 +1,75 @@
+---
+title: "Worktree Dashboard"
+description: "See every worktree of a repository in one window: how far each has drifted from its base, which files collide, and merge, rebase, squash, cherry-pick or discard one worktree's work with undo."
+---
+
+When several coding agents work at once, each usually gets its own [worktree](/features/worktrees) and branch. The Worktree Dashboard shows all of them together, so you can see what is changing right now, spot two agents editing the same file before they collide, and land or throw away one agent's work from one place.
+
+The Worktree Dashboard is a **Pro** feature. On Free, opening it shows the upgrade prompt. The worktree actions in the sidebar stay available on every plan.
+
+## Open the dashboard
+
+- Click **Worktree Dashboard…** in the menu of the **Worktrees** section header in the sidebar.
+- Or choose **Repository → Worktree Dashboard**.
+
+There is one dashboard per repository, shared by all of its worktrees. Opening it again from another worktree window brings the existing window forward. The menu command always acts on the repository of the window you are in. The dashboard closes when the window you opened it from closes.
+
+## What each row shows
+
+| Column | Meaning |
+|--------|---------|
+| **Worktree** | The label and branch. A green dot means files in the worktree changed in the last 30 seconds. Detached, locked, missing and prunable worktrees are marked instead of failing the list. |
+| **Base** | The branch it is compared with. |
+| **Ahead/Behind** | Commits the branch has that the base lacks, and the other way round. |
+| **Files** | Files with uncommitted changes. |
+| **+/−** | Lines added and removed against the base, including uncommitted changes and untracked text files. |
+| **Modified** | When a changed file in the worktree was last touched. |
+| **Agent** | The last agent session Commit+ recorded in that worktree, from an agent [checkpoint](/features/checkpoints) or an agent action in the Audit tab, with how long ago it was seen. |
+
+The **Agent** column shows the last recorded session, not live presence. Counts update within a few seconds of file changes, and a busy worktree refreshes at most once every few seconds.
+
+## Base branch
+
+Commit+ compares each worktree with a base branch:
+
+1. The branch you chose with the **Base** menu above the diff.
+2. The branch the worktree's branch was created from, when Git recorded it.
+3. The repository's default branch.
+
+Your choice is stored on this Mac only and is not synced.
+
+## Combined diff
+
+Select a worktree to see its changes against its base: committed changes, uncommitted changes and untracked files together, with a read-only diff for each file.
+
+## Overlapping files and conflict preview
+
+A file changed in two or more worktrees is flagged in each row. Expand the overlap list in the detail header to see which worktrees change it.
+
+**Preview Conflicts…** compares a worktree with its base branch or with another worktree, including uncommitted changes, and lists the files that would conflict. It does not check anything out and does not change any branch, index or working tree. It needs Git 2.38 or later; with an older Git the dashboard tells you the preview is unavailable.
+
+## Land or discard work
+
+Each action asks for confirmation first and shows up in the Audit tab.
+
+| Action | What it does |
+|--------|--------------|
+| **Merge…** | Merges the branch into its base, in the worktree that has the base checked out. |
+| **Rebase…** | Replays the branch's commits on top of its base, in that worktree. |
+| **Squash…** | Lands all of the branch's commits as one commit on the base, with a message you can edit. The branch is unchanged. |
+| **Cherry-pick…** | Applies the commits you select to the base, in their original order. |
+| **Discard…** | Removes the worktree and deletes its branch. The confirmation counts the uncommitted files and unmerged commits. |
+
+Land actions are refused, with an explanation, when the base is not checked out in any worktree, when the worktree that has the base (or the source) has uncommitted changes, or when a Git operation is already in progress. The main worktree and locked worktrees cannot be discarded.
+
+If a land action stops on conflicts, Commit+ leaves the worktree in Git's conflict state and brings that worktree's window forward so you can resolve it with the usual conflict tools. No undo entry is added in that case.
+
+## Undo
+
+A land action that succeeds can be undone with **Edit → Undo** in the window you opened the dashboard from, or with the Undo and Redo buttons in the dashboard. Undo first checks that the branch tips and files are still as the action left them, and refuses with an explanation if the branch has moved.
+
+Before **Discard** removes a worktree, Commit+ saves a safety copy of its branch and its uncommitted files under `refs/commit-plus/discarded-worktrees/` in your repository. Undo recreates the folder, branch, uncommitted files and label. Safety copies are deleted after 14 days. Ignored files are not kept.
+
+<Note>
+Other repository windows of the affected worktrees refresh on their own after a land action or its undo, keeping their selection and scroll position.
+</Note>
