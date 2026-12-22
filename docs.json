@@ -75,6 +75,7 @@
             "group": "Releases",
             "pages": [
               "changelog/overview",
+              "changelog/v1.1.32",
               "changelog/v1.1.31",
               "changelog/v1.1.30",
               "changelog/v1.1.27",
