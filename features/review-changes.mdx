@@ -1,0 +1,80 @@
+---
+title: "Review Changes"
+description: "Go through a large set of changes hunk by hunk: spot risky edits, accept or reject each one, and split the rest into clean commits."
+---
+
+Changes written by a coding agent are often large and mix several things: a feature, a refactor, formatting, edited tests. Review Changes helps you read them in order, notice what deserves attention, keep only what you want, and commit the result as a readable series.
+
+Review Changes is a **Pro** feature. On Free, opening it shows the upgrade prompt.
+
+## Open a review
+
+- Choose **Repository → Review Changes…**, or click the checklist button in the **Changed** header of File Status, to review your uncommitted changes: staged, unstaged and untracked files together.
+- In the [Worktree Dashboard](/features/worktree-dashboard), click **Review…** to review a worktree's branch against its base, including its uncommitted changes.
+
+A branch review is read-only: you can read, mark and ask AI about changes, but not accept, reject or split them. Use the scope menu to switch to the worktree's uncommitted changes.
+
+There is one review window per worktree. It updates by itself when files change, and closes with the window you opened it from.
+
+## Accept, reject and mark as reviewed
+
+| Action | What it does |
+|--------|--------------|
+| **Accept** | Stages the hunk or file, and marks it as reviewed. |
+| **Unaccept** | Unstages it again. |
+| **Reject** | Removes the change from your files. |
+| **Reviewed** | Marks a hunk or file as read, without staging it. |
+
+New, deleted, renamed and binary files are accepted or rejected as a whole. Accept and Reject can be undone with the Undo button in the review window. If a file changed after the review was loaded, Commit+ refuses the action and asks you to review it again, so nothing an agent wrote in the meantime is staged or discarded unseen.
+
+The header shows how much is reviewed, and **Next Unreviewed** (⌘↓) jumps to the next change. Marks are kept on this Mac and stay until the marked change itself changes.
+
+## Risk highlights
+
+Files and hunks that match a rule get a badge. Click it to read why. The built-in rules flag:
+
+- deleted tests, skipped or focused tests, and removed assertions
+- build, CI and configuration files, and lockfiles
+- entitlements and `Info.plist`
+- lines that look like keys, tokens or passwords
+- hunks with 200 or more changed lines
+- removed or changed public declarations
+- files outside the area you expect
+
+A badge says what was matched, not that the code is wrong, and a change without a badge is not necessarily safe.
+
+In the **…** menu, **Edit Risk Rules…** lets you turn rules off, change them or add your own, and **Expected Area…** sets the folders this change should stay in. Use the filter menu to show only files with risks or files you have not reviewed.
+
+## Split into commits
+
+Switch to **Split into Commits** to turn the uncommitted changes into several commits. Accepted changes start in the first commit.
+
+<Steps>
+  <Step title="Group the changes">
+    Use **Add Commit** and right-click a change to choose **Move to**, or start from **Group by Kind** or **Suggest with AI**.
+  </Step>
+  <Step title="Write the messages">
+    Type a subject and an optional body for each commit, or click **Write Messages** to let AI fill in the empty ones.
+  </Step>
+  <Step title="Create the commits">
+    Click **Create Commits** and confirm the list.
+  </Step>
+</Steps>
+
+Two hunks of the same file can go into different commits. The files on disk do not change. Changes left under **Unassigned** stay uncommitted and are no longer staged.
+
+Commit hooks and signing run for each commit. If one fails, Commit+ returns the branch and the staged changes to where they were. If another tool commits to the branch at the same time, Commit+ stops, tells you, and leaves the branch alone. Turn on **Skip hooks** when a hook that reformats files gets in the way.
+
+**Undo** removes the new commits from the branch and leaves their changes staged.
+
+Splitting is not available during a merge, rebase, cherry-pick or revert, while there are conflicts, or before the first commit.
+
+## Ask AI
+
+With an [AI provider](/features/ai-features) selected, you can explain a hunk or a file, summarize the whole change with a list of points to double-check, suggest commits, and write their messages.
+
+Only the text of the changes is sent. Changes that look like they contain a secret are left out, and the panel tells you how many. This check looks for common patterns and cannot recognize every secret.
+
+If you change the commit plan while suggestions are being prepared, your plan is kept and Commit+ asks before replacing it.
+
+Everything else on this page works without an AI provider.

@@ -1,0 +1,36 @@
+---
+title: "AI-assisted commits"
+description: "See which commits were written with a coding agent, filter History by it, and choose what counts as a marker."
+---
+
+Coding agents often leave a marker in the commit message, such as a `Co-Authored-By` trailer. Commit+ recognizes these markers and shows them, on every plan.
+
+## Where it shows
+
+- **History** — a sparkles badge next to the message. Hover to see which agent was recognized.
+- **Commit details** — the badge in the summary, and an **AI** row in the **Commit** tab.
+- **Blame** — a sparkles icon next to the lines' commit.
+
+## Filter History
+
+Click the sparkles menu in the History filter bar and choose **AI-Assisted** or **No AI Marker**. The filter works together with the branch filter and search.
+
+<Note>
+**No AI Marker** means that no marker was found. It does not prove that a person wrote the commit. Markers can also be lost when commits are squashed or their messages are edited.
+</Note>
+
+## Detection rules
+
+Commit+ comes with rules for Claude, Codex, GitHub Copilot, Cursor, Gemini, Aider, Devin and its own trailer. The co-author rules match the agent's email address or account name, so a person who is called Claude is not marked.
+
+To change them, open **Settings → AI** and click **Edit Detection Rules…**. Write one pattern per line. A pattern matches anywhere in one line of a commit message, ignoring case, and `*` stands for any text. **Restore Defaults** brings the built-in rules back. Rules stay on this Mac.
+
+## Add a trailer to generated messages
+
+Turn on **Add an AI trailer to generated commit messages** in **Settings → AI** to have Commit+ add a line like this when it writes a commit message for you:
+
+```text
+Assisted-by: Commit+ AI (Claude)
+```
+
+It is off by default. The line is part of the draft, so you can edit or remove it before you commit.
